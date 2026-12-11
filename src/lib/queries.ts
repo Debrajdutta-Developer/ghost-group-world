@@ -1,0 +1,58 @@
+import { queryOptions } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import type { Database } from "@/integrations/supabase/types";
+
+type T = Database["public"]["Tables"];
+export type Leader = T["leaders"]["Row"];
+export type Division = T["divisions"]["Row"];
+export type Project = T["projects"]["Row"];
+export type Article = T["articles"]["Row"];
+export type Job = T["jobs"]["Row"];
+export type Settings = T["settings"]["Row"];
+export type Metric = { label: string; value: string };
+
+export function metricsOf(v: unknown): Metric[] {
+  return Array.isArray(v)
+    ? v.filter((m): m is Metric => !!m && typeof m === "object" && "label" in m && "value" in m)
+    : [];
+}
+
+async function run<D>(p: PromiseLike<{ data: D | null; error: { message: string } | null }>): Promise<D> {
+  const { data, error } = await p;
+  if (error) throw new Error(error.message);
+  if (data === null) throw new Error("No data");
+  return data;
+}
+
+export const settingsQuery = queryOptions({
+  queryKey: ["settings"],
+  queryFn: () => run(supabase.from("settings").select("*").eq("id", 1).single()),
+});
+export const leadersQuery = queryOptions({
+  queryKey: ["leaders"],
+  queryFn: () =>
+    run(supabase.from("leaders").select("*").order("is_ceo", { ascending: false }).order("sort_order")),
+});
+export const divisionsQuery = queryOptions({
+  queryKey: ["divisions"],
+  queryFn: () => run(supabase.from("divisions").select("*").order("sort_order")),
+});
+export const projectsQuery = queryOptions({
+  queryKey: ["projects"],
+  queryFn: () => run(supabase.from("projects").select("*").order("sort_order")),
+});
+export const articlesQuery = queryOptions({
+  queryKey: ["articles", "published"],
+  queryFn: () =>
+    run(supabase.from("articles").select("*").eq("published", true).order("published_at", { ascending: false })),
+});
+export const articleQuery = (slug: string) =>
+  queryOptions({
+    queryKey: ["articles", "slug", slug],
+    queryFn: () => run(supabase.from("articles").select("*").eq("slug", slug).eq("published", true).maybeSingle()).catch(() => null),
+  });
+export const jobsQuery = queryOptions({
+  queryKey: ["jobs", "open"],
+  queryFn: () =>
+    run(supabase.from("jobs").select("*").eq("is_open", true).order("created_at", { ascending: false })),
+});
