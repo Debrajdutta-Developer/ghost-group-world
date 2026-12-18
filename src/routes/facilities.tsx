@@ -1,5 +1,18 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, DoorOpen, Lightbulb, Radio, Users } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import {
+  Activity,
+  ArrowRight,
+  BellRing,
+  ChevronRight,
+  DoorOpen,
+  Globe2,
+  Lightbulb,
+  Radio,
+  ShieldCheck,
+  Users,
+  Wifi,
+} from "lucide-react";
 
 const spaces = [
   {
@@ -30,6 +43,38 @@ const spaces = [
     image: "/ghost-executive-lounge.jpg",
     body: "A quieter layer of the headquarters for conversations that need time, context and a little distance from the noise.",
   },
+];
+
+const regions = [
+  { name: "Europe", status: "Nominal", load: 68, color: "#9dc9a5" },
+  { name: "Middle East", status: "Nominal", load: 54, color: "#9dc9a5" },
+  { name: "South Asia", status: "Elevated", load: 82, color: "#d6b477" },
+  { name: "East Asia", status: "Nominal", load: 61, color: "#9dc9a5" },
+  { name: "Americas", status: "Nominal", load: 47, color: "#9dc9a5" },
+];
+
+const signals = [
+  [
+    "08:42",
+    "GhostPay settlement rail",
+    "South Asia",
+    "Monitoring",
+    "A temporary latency increase is being observed across two corridors.",
+  ],
+  [
+    "08:31",
+    "Obsidian compute cluster",
+    "Europe",
+    "Resolved",
+    "Capacity automatically rebalanced. No client impact recorded.",
+  ],
+  [
+    "08:18",
+    "Vanguard Meridian hub",
+    "Americas",
+    "Nominal",
+    "Inbound volume is tracking 6% ahead of the operating plan.",
+  ],
 ];
 
 export const Route = createFileRoute("/facilities")({
@@ -98,6 +143,7 @@ function Facilities() {
           ))}
         </div>
       </section>
+      <ControlCentre />
       <section className="border-y border-white/10 bg-[#111315] py-24">
         <div className="mx-auto max-w-[1440px] px-6 lg:px-12">
           <p className="mb-12 text-[11px] uppercase tracking-[.3em] text-[#b7a27d]">
@@ -139,5 +185,176 @@ function Facilities() {
         </Link>
       </section>
     </div>
+  );
+}
+
+function ControlCentre() {
+  const [activeRegion, setActiveRegion] = useState("All regions");
+  const [activeSignal, setActiveSignal] = useState<(typeof signals)[number] | null>(null);
+  const [pulse, setPulse] = useState(99.94);
+  const [lastUpdate, setLastUpdate] = useState(0);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setPulse((value) =>
+        Number(Math.min(99.99, Math.max(99.9, value + (Math.random() - 0.46) * 0.01)).toFixed(2)),
+      );
+      setLastUpdate((value) => value + 1);
+    }, 5000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const filteredSignals = useMemo(
+    () =>
+      activeRegion === "All regions"
+        ? signals
+        : signals.filter((signal) => signal[2] === activeRegion),
+    [activeRegion],
+  );
+
+  return (
+    <section className="border-y border-white/10 bg-[#0f1716] py-24">
+      <div className="mx-auto max-w-[1440px] px-6 lg:px-12">
+        <div className="mb-10 flex flex-wrap items-end justify-between gap-6">
+          <div>
+            <p className="mb-4 flex items-center gap-2 text-[11px] uppercase tracking-[.3em] text-[#b7a27d]">
+              <Radio className="h-3.5 w-3.5" /> 02 / Operations control centre
+            </p>
+            <h2 className="font-display text-4xl tracking-[-.04em] sm:text-6xl">
+              The Group, in <span className="text-[#9dc9a5]">signal.</span>
+            </h2>
+          </div>
+          <div className="flex items-center gap-3 rounded-full border border-[#9dc9a5]/25 bg-[#9dc9a5]/[.06] px-4 py-2 text-[10px] uppercase tracking-[.2em] text-[#9dc9a5]">
+            <span className="relative flex h-2 w-2">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#9dc9a5] opacity-60" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-[#9dc9a5]" />
+            </span>{" "}
+            Live systems pulse · updated {lastUpdate === 0 ? "now" : `${lastUpdate * 5}s ago`}
+          </div>
+        </div>
+        <div className="grid gap-5 lg:grid-cols-[1.15fr_.85fr]">
+          <div className="border border-white/10 bg-[#0b0e0e] p-6 sm:p-8">
+            <div className="grid gap-4 sm:grid-cols-3">
+              <div className="border border-white/10 p-5">
+                <div className="flex items-center justify-between text-white/40">
+                  <Activity className="h-4 w-4" />
+                  <span className="text-[9px] uppercase tracking-[.2em]">Availability</span>
+                </div>
+                <p className="mt-8 font-display text-4xl text-[#9dc9a5]">{pulse}%</p>
+                <p className="mt-2 text-xs text-white/35">Across critical systems</p>
+              </div>
+              <div className="border border-white/10 p-5">
+                <div className="flex items-center justify-between text-white/40">
+                  <Globe2 className="h-4 w-4" />
+                  <span className="text-[9px] uppercase tracking-[.2em]">Markets</span>
+                </div>
+                <p className="mt-8 font-display text-4xl">42</p>
+                <p className="mt-2 text-xs text-white/35">Connected today</p>
+              </div>
+              <div className="border border-white/10 p-5">
+                <div className="flex items-center justify-between text-white/40">
+                  <ShieldCheck className="h-4 w-4" />
+                  <span className="text-[9px] uppercase tracking-[.2em]">Posture</span>
+                </div>
+                <p className="mt-8 font-display text-4xl text-[#9dc9a5]">Clear</p>
+                <p className="mt-2 text-xs text-white/35">No critical incidents</p>
+              </div>
+            </div>
+            <div className="mt-8 border-t border-white/10 pt-6">
+              <div className="mb-4 flex items-center justify-between">
+                <p className="text-[10px] uppercase tracking-[.24em] text-white/45">
+                  Regional operating load
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {["All regions", ...regions.map((region) => region.name)].map((region) => (
+                    <button
+                      key={region}
+                      onClick={() => setActiveRegion(region)}
+                      className={`rounded-full border px-3 py-1 text-[10px] transition ${activeRegion === region ? "border-[#b7a27d] bg-[#b7a27d]/10 text-[#e2c99c]" : "border-white/10 text-white/40 hover:border-white/30"}`}
+                    >
+                      {region}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="space-y-4">
+                {regions
+                  .filter(
+                    (region) => activeRegion === "All regions" || region.name === activeRegion,
+                  )
+                  .map((region) => (
+                    <div
+                      key={region.name}
+                      className="grid grid-cols-[105px_1fr_55px] items-center gap-3"
+                    >
+                      <span className="text-xs text-white/55">{region.name}</span>
+                      <div className="h-1.5 overflow-hidden rounded-full bg-white/10">
+                        <div
+                          className="h-full rounded-full transition-all duration-700"
+                          style={{ width: `${region.load}%`, backgroundColor: region.color }}
+                        />
+                      </div>
+                      <span className="text-right text-[10px] text-white/40">{region.load}%</span>
+                    </div>
+                  ))}
+              </div>
+            </div>
+          </div>
+          <div className="border border-white/10 bg-[#0b0e0e] p-6 sm:p-8">
+            <div className="mb-6 flex items-center justify-between">
+              <p className="text-[10px] uppercase tracking-[.24em] text-white/45">
+                Executive signal feed
+              </p>
+              <BellRing className="h-4 w-4 text-[#b7a27d]" />
+            </div>
+            <div className="space-y-1">
+              {filteredSignals.map((signal) => (
+                <button
+                  key={`${signal[0]}-${signal[1]}`}
+                  onClick={() => setActiveSignal(signal)}
+                  className="group flex w-full items-start gap-4 border-t border-white/10 py-5 text-left transition hover:bg-white/[.03]"
+                >
+                  <span className="pt-1 text-[10px] text-white/30">{signal[0]}</span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm text-white/80">{signal[1]}</span>
+                    <span className="mt-1 block text-[10px] uppercase tracking-[.16em] text-white/35">
+                      {signal[2]} ·{" "}
+                      <span
+                        className={signal[3] === "Monitoring" ? "text-[#d6b477]" : "text-[#9dc9a5]"}
+                      >
+                        {signal[3]}
+                      </span>
+                    </span>
+                  </span>
+                  <ChevronRight className="mt-1 h-4 w-4 text-white/20 transition group-hover:translate-x-1 group-hover:text-[#b7a27d]" />
+                </button>
+              ))}
+            </div>
+            <div className="mt-6 flex items-center gap-2 border-t border-white/10 pt-5 text-[10px] uppercase tracking-[.2em] text-white/35">
+              <Wifi className="h-3.5 w-3.5 text-[#9dc9a5]" /> Secure executive channel
+            </div>
+          </div>
+        </div>
+        {activeSignal && (
+          <div className="mt-5 flex flex-wrap items-start justify-between gap-5 border border-[#d6b477]/30 bg-[#d6b477]/[.06] p-5">
+            <div>
+              <p className="text-[10px] uppercase tracking-[.2em] text-[#d6b477]">
+                Selected signal · {activeSignal[0]}
+              </p>
+              <h3 className="mt-2 text-lg">{activeSignal[1]}</h3>
+              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-white/50">
+                {activeSignal[4]}
+              </p>
+            </div>
+            <button
+              onClick={() => setActiveSignal(null)}
+              className="text-[10px] uppercase tracking-[.18em] text-white/45 hover:text-white"
+            >
+              Dismiss
+            </button>
+          </div>
+        )}
+      </div>
+    </section>
   );
 }
