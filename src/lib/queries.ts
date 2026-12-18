@@ -17,7 +17,9 @@ export function metricsOf(v: unknown): Metric[] {
     : [];
 }
 
-async function run<D>(p: PromiseLike<{ data: D | null; error: { message: string } | null }>): Promise<D> {
+async function run<D>(
+  p: PromiseLike<{ data: D | null; error: { message: string } | null }>,
+): Promise<D> {
   const { data, error } = await p;
   if (error) throw new Error(error.message);
   if (data === null) throw new Error("No data");
@@ -31,7 +33,13 @@ export const settingsQuery = queryOptions({
 export const leadersQuery = queryOptions({
   queryKey: ["leaders"],
   queryFn: () =>
-    run(supabase.from("leaders").select("*").order("is_ceo", { ascending: false }).order("sort_order")),
+    run(
+      supabase
+        .from("leaders")
+        .select("*")
+        .order("is_ceo", { ascending: false })
+        .order("sort_order"),
+    ),
 });
 export const divisionsQuery = queryOptions({
   queryKey: ["divisions"],
@@ -44,15 +52,30 @@ export const projectsQuery = queryOptions({
 export const articlesQuery = queryOptions({
   queryKey: ["articles", "published"],
   queryFn: () =>
-    run(supabase.from("articles").select("*").eq("published", true).order("published_at", { ascending: false })),
+    run(
+      supabase
+        .from("articles")
+        .select("*")
+        .eq("published", true)
+        .order("published_at", { ascending: false }),
+    ),
 });
 export const articleQuery = (slug: string) =>
   queryOptions({
     queryKey: ["articles", "slug", slug],
-    queryFn: () => run(supabase.from("articles").select("*").eq("slug", slug).eq("published", true).maybeSingle()).catch(() => null),
+    queryFn: () =>
+      run(
+        supabase.from("articles").select("*").eq("slug", slug).eq("published", true).maybeSingle(),
+      ).catch(() => null),
   });
 export const jobsQuery = queryOptions({
   queryKey: ["jobs", "open"],
   queryFn: () =>
-    run(supabase.from("jobs").select("*").eq("is_open", true).order("created_at", { ascending: false })),
+    run(
+      supabase
+        .from("jobs")
+        .select("*")
+        .eq("is_open", true)
+        .order("created_at", { ascending: false }),
+    ),
 });

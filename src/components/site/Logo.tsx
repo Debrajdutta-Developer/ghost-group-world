@@ -16,7 +16,9 @@ export function Logo({ light = false }: { light?: boolean }) {
     <span className="flex items-center gap-3">
       <Monogram />
       <span className="leading-none">
-        <span className={`block font-display text-[15px] font-bold tracking-tight ${light ? "text-parchment" : "text-foreground"}`}>
+        <span
+          className={`block font-display text-[15px] font-bold tracking-tight ${light ? "text-parchment" : "text-foreground"}`}
+        >
           The Ghost Group
         </span>
         <span className="eyebrow block text-[9px]">Of Companies</span>

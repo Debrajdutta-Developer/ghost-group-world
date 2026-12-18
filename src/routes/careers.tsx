@@ -1,0 +1,242 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { useMemo, useState } from "react";
+import { BriefcaseBusiness, MapPin, Search, X } from "lucide-react";
+import { toast } from "sonner";
+import { jobsQuery, type Job } from "@/lib/queries";
+import { supabase } from "@/integrations/supabase/client";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { PageHero } from "@/components/site/Sections";
+import { Reveal, SectionHead } from "@/components/site/Reveal";
+
+export const Route = createFileRoute("/careers")({
+  head: () => ({
+    meta: [
+      { title: "Careers — The Ghost Group Of Companies" },
+      {
+        name: "description",
+        content:
+          "Build enduring enterprises with a global team across technology, finance, operations and design.",
+      },
+      { property: "og:title", content: "Careers — The Ghost Group Of Companies" },
+      { property: "og:description", content: "Find your next opportunity at The Ghost Group." },
+      { property: "og:type", content: "website" },
+    ],
+  }),
+  loader: ({ context }) => context.queryClient.ensureQueryData(jobsQuery),
+  component: Careers,
+});
+
+function Careers() {
+  const { data: jobs } = useSuspenseQuery(jobsQuery);
+  const [query, setQuery] = useState("");
+  const [type, setType] = useState("All");
+  const [location, setLocation] = useState("All");
+  const [selected, setSelected] = useState<Job | null>(null);
+  const filtered = useMemo(
+    () =>
+      jobs.filter((job) => {
+        const matchesQuery = `${job.title} ${job.department} ${job.location}`
+          .toLowerCase()
+          .includes(query.toLowerCase());
+        return (
+          matchesQuery &&
+          (type === "All" || job.role_type === type) &&
+          (location === "All" || job.location_type === location)
+        );
+      }),
+    [jobs, location, query, type],
+  );
+
+  return (
+    <>
+      <PageHero
+        eyebrow="People & Culture"
+        title="Build what should last."
+        intro="Join a team of operators, engineers, designers and strategists building enduring enterprises across global industries."
+        image="https://images.unsplash.com/photo-1521737711867-e3b97375f902?w=2000&q=80"
+      />
+      <section className="mx-auto max-w-7xl px-6 py-20">
+        <SectionHead
+          eyebrow="Open roles"
+          title="Find your place in the Group."
+          intro="We hire for curiosity, judgement and the willingness to take responsibility. Current openings are limited to internships and staff roles."
+        />
+        <div className="mb-10 grid gap-3 rounded-lg border bg-card p-4 md:grid-cols-[1.5fr_1fr_1fr]">
+          <label className="flex items-center gap-3 rounded-md border bg-background px-3">
+            <Search className="h-4 w-4 text-muted-foreground" />
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search roles, teams or locations"
+              className="h-10 w-full bg-transparent text-sm outline-none"
+              aria-label="Search open roles"
+            />
+          </label>
+          <select
+            value={type}
+            onChange={(e) => setType(e.target.value)}
+            className="h-10 rounded-md border bg-background px-3 text-sm"
+            aria-label="Filter by role type"
+          >
+            <option>All</option>
+            <option>Internship</option>
+            <option>Full-Time Staff</option>
+          </select>
+          <select
+            value={location}
+            onChange={(e) => setLocation(e.target.value)}
+            className="h-10 rounded-md border bg-background px-3 text-sm"
+            aria-label="Filter by work location"
+          >
+            <option>All</option>
+            <option>Remote</option>
+            <option>Hybrid</option>
+            <option>On-site</option>
+          </select>
+        </div>
+        <div className="grid gap-4 md:grid-cols-2">
+          {filtered.map((job, i) => (
+            <Reveal key={job.id} delay={i * 0.05}>
+              <JobCard job={job} onApply={() => setSelected(job)} />
+            </Reveal>
+          ))}
+        </div>
+        {filtered.length === 0 && (
+          <div className="rounded-lg border border-dashed p-12 text-center text-muted-foreground">
+            No roles match those filters. Try a broader search.
+          </div>
+        )}
+      </section>
+      <section className="arch-grid bg-timber py-24 text-parchment">
+        <div className="mx-auto grid max-w-7xl gap-10 px-6 md:grid-cols-3">
+          <div className="md:col-span-2">
+            <p className="eyebrow mb-4">How we work</p>
+            <h2 className="max-w-2xl text-4xl font-bold md:text-5xl">
+              International by design. Human at the centre.
+            </h2>
+          </div>
+          <div className="space-y-5 text-sm leading-relaxed text-parchment/70">
+            <p>
+              Our teams collaborate across time zones and disciplines, with a bias toward clear
+              writing, direct feedback and thoughtful execution.
+            </p>
+            <p>
+              Every role includes structured onboarding, learning support and opportunities to work
+              across the Group’s business portfolio.
+            </p>
+          </div>
+        </div>
+      </section>
+      <ApplicationDialog job={selected} onClose={() => setSelected(null)} />
+    </>
+  );
+}
+
+function JobCard({ job, onApply }: { job: Job; onApply: () => void }) {
+  return (
+    <article className="group rounded-lg border bg-card p-7 transition hover:-translate-y-1 hover:border-brass hover:shadow-elegant">
+      <div className="flex items-start justify-between gap-4">
+        <div className="rounded-md bg-secondary p-3 text-brass">
+          <BriefcaseBusiness className="h-5 w-5" />
+        </div>
+        <span className="eyebrow text-[10px]">{job.level}</span>
+      </div>
+      <h3 className="mt-6 text-2xl font-bold">{job.title}</h3>
+      <p className="mt-2 text-sm text-muted-foreground">
+        {job.department} · {job.role_type}
+      </p>
+      <p className="mt-5 text-sm leading-relaxed text-muted-foreground">{job.description}</p>
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t pt-5">
+        <span className="flex items-center gap-2 text-xs text-muted-foreground">
+          <MapPin className="h-4 w-4 text-brass" />
+          {job.location} · {job.location_type}
+        </span>
+        <button
+          onClick={onApply}
+          className="rounded-full bg-timber px-5 py-2.5 text-sm font-semibold text-parchment transition hover:bg-stone"
+        >
+          Apply now
+        </button>
+      </div>
+    </article>
+  );
+}
+
+function ApplicationDialog({ job, onClose }: { job: Job | null; onClose: () => void }) {
+  const [busy, setBusy] = useState(false);
+  async function submit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (!job) return;
+    setBusy(true);
+    const f = new FormData(e.currentTarget);
+    const { error } = await supabase.from("applications").insert({
+      job_id: job.id,
+      name: String(f.get("name") ?? ""),
+      email: String(f.get("email") ?? ""),
+      phone: String(f.get("phone") ?? ""),
+      role: job.title,
+      portfolio_url: String(f.get("portfolio_url") ?? ""),
+      cover_note: String(f.get("cover_note") ?? ""),
+    });
+    setBusy(false);
+    if (error) {
+      toast.error("We couldn't submit your application. Please try again.");
+      return;
+    }
+    toast.success("Application received. Our People team will be in touch.");
+    onClose();
+  }
+  return (
+    <Dialog open={!!job} onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className="max-w-xl">
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <p className="eyebrow">Career application</p>
+            <DialogTitle className="mt-2 text-2xl">{job?.title}</DialogTitle>
+            <DialogDescription className="mt-2">
+              Share a few details with our People team.
+            </DialogDescription>
+          </div>
+          <button onClick={onClose} aria-label="Close application dialog">
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+        <form onSubmit={submit} className="mt-6 space-y-4">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Input name="name" placeholder="Full name" required aria-label="Full name" />
+            <Input
+              name="email"
+              type="email"
+              placeholder="Email address"
+              required
+              aria-label="Email address"
+            />
+          </div>
+          <Input name="phone" placeholder="Phone number" required aria-label="Phone number" />
+          <Input
+            name="portfolio_url"
+            type="url"
+            placeholder="Portfolio or LinkedIn URL"
+            aria-label="Portfolio or LinkedIn URL"
+          />
+          <Textarea
+            name="cover_note"
+            placeholder="Tell us why this role interests you"
+            rows={6}
+            required
+            aria-label="Cover note"
+          />
+          <button
+            disabled={busy}
+            className="w-full rounded-full bg-timber py-3 font-semibold text-parchment disabled:opacity-60"
+          >
+            {busy ? "Submitting…" : "Submit application"}
+          </button>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}

@@ -10,7 +10,10 @@ export const Route = createFileRoute("/articles/")({
   head: () => ({
     meta: [
       { title: "Newsroom — The Ghost Group Of Companies" },
-      { name: "description", content: "News, insights and editorial stories from The Ghost Group Of Companies." },
+      {
+        name: "description",
+        content: "News, insights and editorial stories from The Ghost Group Of Companies.",
+      },
       { property: "og:title", content: "Newsroom — The Ghost Group" },
       { property: "og:description", content: "Stories and insights from across the Group." },
       { property: "og:type", content: "website" },
@@ -26,30 +29,65 @@ function Articles() {
   const { q = "", cat = "All" } = Route.useSearch();
   const navigate = Route.useNavigate();
   const cats = ["All", ...Array.from(new Set(data.map((a) => a.category)))];
-  const list = data.filter((a) => (cat === "All" || a.category === cat) && (a.title + a.excerpt).toLowerCase().includes(q.toLowerCase()));
+  const list = data.filter(
+    (a) =>
+      (cat === "All" || a.category === cat) &&
+      (a.title + a.excerpt).toLowerCase().includes(q.toLowerCase()),
+  );
   const [featured, ...rest] = list;
   return (
     <>
-      <PageHero eyebrow="Newsroom & Articles" title="Stories from the Group." intro="Announcements, executive perspectives and insights from our divisions worldwide." />
+      <PageHero
+        eyebrow="Newsroom & Articles"
+        title="Stories from the Group."
+        intro="Announcements, executive perspectives and insights from our divisions worldwide."
+      />
       <section className="mx-auto max-w-7xl px-6 py-16">
         <div className="mb-12 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div className="flex flex-wrap gap-2">
             {cats.map((c) => (
-              <button key={c} onClick={() => navigate({ to: ".", search: (p) => ({ ...p, cat: c === "All" ? undefined : c }) })}
-                className={`rounded-full border px-4 py-2 text-sm ${cat === c ? "border-timber bg-timber text-parchment" : "text-muted-foreground"}`}>{c}</button>
+              <button
+                key={c}
+                onClick={() =>
+                  navigate({ to: ".", search: (p) => ({ ...p, cat: c === "All" ? undefined : c }) })
+                }
+                className={`rounded-full border px-4 py-2 text-sm ${cat === c ? "border-timber bg-timber text-parchment" : "text-muted-foreground"}`}
+              >
+                {c}
+              </button>
             ))}
           </div>
           <label className="flex items-center gap-2 rounded-full border bg-card px-4 py-2">
             <Search className="h-4 w-4 text-muted-foreground" />
-            <input value={q} onChange={(e) => navigate({ to: ".", search: (p) => ({ ...p, q: e.target.value || undefined }), replace: true })} placeholder="Search stories" className="bg-transparent text-sm outline-hidden" aria-label="Search stories" />
+            <input
+              value={q}
+              onChange={(e) =>
+                navigate({
+                  to: ".",
+                  search: (p) => ({ ...p, q: e.target.value || undefined }),
+                  replace: true,
+                })
+              }
+              placeholder="Search stories"
+              className="bg-transparent text-sm outline-hidden"
+              aria-label="Search stories"
+            />
           </label>
         </div>
         {featured ? (
           <>
-            <div className="mb-16"><ArticleCard a={featured} big /></div>
-            <div className="grid gap-10 md:grid-cols-3">{rest.map((a) => <ArticleCard key={a.id} a={a} />)}</div>
+            <div className="mb-16">
+              <ArticleCard a={featured} big />
+            </div>
+            <div className="grid gap-10 md:grid-cols-3">
+              {rest.map((a) => (
+                <ArticleCard key={a.id} a={a} />
+              ))}
+            </div>
           </>
-        ) : <p className="text-muted-foreground">No stories match your search.</p>}
+        ) : (
+          <p className="text-muted-foreground">No stories match your search.</p>
+        )}
       </section>
     </>
   );

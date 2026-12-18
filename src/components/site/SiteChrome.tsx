@@ -5,10 +5,12 @@ import { Logo } from "./Logo";
 
 const NAV = [
   { to: "/", label: "Overview" },
+  { to: "/about", label: "About" },
   { to: "/portfolio", label: "Portfolio" },
   { to: "/leadership", label: "Leadership" },
   { to: "/articles", label: "Newsroom" },
   { to: "/careers", label: "Careers" },
+  { to: "/contact", label: "Contact" },
 ] as const;
 
 export function SiteChrome({ children }: { children: ReactNode }) {
@@ -36,11 +38,15 @@ function Header({ path }: { path: string }) {
   return (
     <header
       className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${
-        scrolled || open ? "border-b border-brass/20 bg-timber/80 backdrop-blur-xl" : "bg-transparent"
+        scrolled || open
+          ? "border-b border-brass/20 bg-timber/80 backdrop-blur-xl"
+          : "bg-transparent"
       }`}
     >
       <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-6">
-        <Link to="/" aria-label="The Ghost Group Of Companies home"><Logo light /></Link>
+        <Link to="/" aria-label="The Ghost Group Of Companies home">
+          <Logo light />
+        </Link>
         <nav className="hidden items-center gap-8 md:flex">
           {NAV.map((n) => (
             <Link
@@ -52,18 +58,28 @@ function Header({ path }: { path: string }) {
               {n.label}
             </Link>
           ))}
-          <Link to="/" hash="contact" className="rounded-full bg-brass-gradient px-5 py-2.5 text-sm font-semibold text-timber-deep">
+          <Link
+            to="/"
+            hash="contact"
+            className="rounded-full bg-brass-gradient px-5 py-2.5 text-sm font-semibold text-timber-deep"
+          >
             Executive Desk
           </Link>
         </nav>
-        <button className="text-parchment md:hidden" onClick={() => setOpen(!open)} aria-label="Menu">
+        <button
+          className="text-parchment md:hidden"
+          onClick={() => setOpen(!open)}
+          aria-label="Menu"
+        >
           {open ? <X /> : <Menu />}
         </button>
       </div>
       {open && (
         <nav className="flex flex-col gap-1 px-6 pb-6 md:hidden">
           {NAV.map((n) => (
-            <Link key={n.to} to={n.to} className="py-3 font-display text-lg text-parchment">{n.label}</Link>
+            <Link key={n.to} to={n.to} className="py-3 font-display text-lg text-parchment">
+              {n.label}
+            </Link>
           ))}
         </nav>
       )}
@@ -78,25 +94,42 @@ function Footer() {
         <div className="md:col-span-2">
           <Logo light />
           <p className="mt-6 max-w-sm text-sm leading-relaxed">
-            A multi-sector conglomerate building enduring enterprises across commerce, finance, intelligence, infrastructure and energy.
+            A multi-sector conglomerate building enduring enterprises across commerce, finance,
+            intelligence, infrastructure and energy.
           </p>
         </div>
         <div>
           <p className="eyebrow mb-4">Company</p>
           <ul className="space-y-2 text-sm">
-            {NAV.map((n) => <li key={n.to}><Link to={n.to} className="hover:text-brass">{n.label}</Link></li>)}
+            {NAV.map((n) => (
+              <li key={n.to}>
+                <Link to={n.to} className="hover:text-brass">
+                  {n.label}
+                </Link>
+              </li>
+            ))}
           </ul>
         </div>
         <div>
           <p className="eyebrow mb-4">Governance</p>
           <ul className="space-y-2 text-sm">
-            <li><Link to="/leadership" className="hover:text-brass">Board of Directors</Link></li>
-            <li><Link to="/admin" className="hover:text-brass">Staff Portal</Link></li>
+            <li>
+              <Link to="/leadership" className="hover:text-brass">
+                Board of Directors
+              </Link>
+            </li>
+            <li>
+              <Link to="/admin" className="hover:text-brass">
+                Staff Portal
+              </Link>
+            </li>
           </ul>
         </div>
       </div>
       <div className="border-t border-parchment/10">
-        <p className="mx-auto max-w-7xl px-6 py-6 text-xs">© {new Date().getFullYear()} The Ghost Group Of Companies. All rights reserved.</p>
+        <p className="mx-auto max-w-7xl px-6 py-6 text-xs">
+          © {new Date().getFullYear()} The Ghost Group Of Companies. All rights reserved.
+        </p>
       </div>
     </footer>
   );
