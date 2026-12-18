@@ -1,191 +1,268 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useSuspenseQuery } from "@tanstack/react-query";
+import {
+  ArrowDownRight,
+  ArrowRight,
+  Building2,
+  Globe2,
+  LockKeyhole,
+  MoveUpRight,
+  Sparkles,
+} from "lucide-react";
 import { motion } from "framer-motion";
-import { ArrowRight } from "lucide-react";
-import {
-  articlesQuery,
-  divisionsQuery,
-  leadersQuery,
-  metricsOf,
-  projectsQuery,
-  settingsQuery,
-} from "@/lib/queries";
-import {
-  ArticleCard,
-  ContactSection,
-  DivisionsGrid,
-  LeaderGrid,
-  ProjectsShowcase,
-} from "@/components/site/Sections";
-import { Reveal, SectionHead } from "@/components/site/Reveal";
 
-const HERO = "https://images.unsplash.com/photo-1449157291145-7efd050a4d0e?w=2400&q=80";
+const divisions = [
+  ["01", "Commerce", "Global trade, retail systems and merchant infrastructure."],
+  ["02", "Intelligence", "Applied AI, sovereign cloud and decision systems."],
+  ["03", "Infrastructure", "Architecture, real estate and the places economies need."],
+  ["04", "Capital", "Treasury, payments and long-horizon investment."],
+  ["05", "Frontier", "Energy, life sciences and the next industrial edge."],
+];
+const metrics = [
+  ["42", "Markets connected"],
+  ["07", "Operating platforms"],
+  ["1200+", "Enterprise relationships"],
+  ["01", "Long-term mandate"],
+];
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "The Ghost Group Of Companies — Architecting the Future" },
+      { title: "The Ghost Group — Engineering Intelligence. Securing Tomorrow." },
       {
         name: "description",
         content:
-          "A global conglomerate across e-commerce, fintech, AI & cloud, real estate, logistics, healthcare and clean energy.",
+          "The digital headquarters of The Ghost Group Of Companies: a global group building enduring enterprises across commerce, intelligence, infrastructure and capital.",
       },
-      { property: "og:title", content: "The Ghost Group Of Companies" },
-      { property: "og:description", content: "Architecting the future across global industries." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
+      { property: "og:image", content: "/ghost-campus-hero.jpg" },
     ],
-    links: [{ rel: "preload", as: "image", href: HERO }],
   }),
-  loader: ({ context: { queryClient: q } }) =>
-    Promise.all([
-      q.ensureQueryData(settingsQuery),
-      q.ensureQueryData(divisionsQuery),
-      q.ensureQueryData(projectsQuery),
-      q.ensureQueryData(leadersQuery),
-      q.ensureQueryData(articlesQuery),
-    ]),
   component: Home,
 });
 
 function Home() {
-  const { data: s } = useSuspenseQuery(settingsQuery);
-  const { data: divisions } = useSuspenseQuery(divisionsQuery);
-  const { data: projects } = useSuspenseQuery(projectsQuery);
-  const { data: leaders } = useSuspenseQuery(leadersQuery);
-  const { data: articles } = useSuspenseQuery(articlesQuery);
   return (
-    <>
-      <section className="relative flex min-h-screen flex-col justify-end overflow-hidden bg-timber-deep">
-        <motion.img
-          src={HERO}
-          alt=""
-          fetchPriority="high"
-          initial={{ scale: 1.12 }}
-          animate={{ scale: 1 }}
-          transition={{ duration: 2.4, ease: "easeOut" }}
-          className="absolute inset-0 h-full w-full object-cover opacity-45"
+    <div className="bg-[#0b0c0d] text-[#e9e7e2]">
+      <section className="relative flex min-h-[92vh] items-end overflow-hidden border-b border-white/10">
+        <img
+          src="/ghost-campus-hero.jpg"
+          alt="The Ghost Group headquarters exterior"
+          className="absolute inset-0 h-full w-full object-cover opacity-60"
         />
-        <div className="absolute inset-0 bg-linear-to-t from-timber-deep via-timber-deep/60 to-timber-deep/20" />
-        <div className="arch-grid absolute inset-0 opacity-60" />
-        <div className="relative mx-auto w-full max-w-7xl px-6 pb-16 pt-40">
+        <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(11,12,13,.94)_0%,rgba(11,12,13,.62)_48%,rgba(11,12,13,.15)_100%)]" />
+        <div className="absolute inset-0 bg-[linear-gradient(0deg,rgba(11,12,13,.95)_0%,transparent_56%)]" />
+        <div className="relative mx-auto w-full max-w-[1440px] px-6 pb-20 pt-40 lg:px-12">
           <motion.p
-            initial={{ opacity: 0, y: 12 }}
+            initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
-            className="eyebrow mb-6"
+            className="mb-8 text-[11px] uppercase tracking-[.35em] text-[#b7a27d]"
           >
-            Est. Global Conglomerate · Seven Industries
+            THE GHOST GROUP OF COMPANIES · GLOBAL HEADQUARTERS
           </motion.p>
           <motion.h1
-            initial={{ opacity: 0, y: 30 }}
+            initial={{ opacity: 0, y: 28 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.35, duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-            className="max-w-5xl text-5xl font-extrabold leading-[1.02] text-parchment md:text-7xl lg:text-8xl"
+            transition={{ delay: 0.1 }}
+            className="max-w-4xl font-display text-6xl font-medium leading-[.94] tracking-[-.06em] sm:text-7xl lg:text-[9.2rem]"
           >
-            {s.hero_headline}
+            Built for the
+            <br />
+            <em className="font-serif font-light text-[#b7a27d]">long horizon.</em>
           </motion.h1>
-          <motion.p
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.7 }}
-            className="mt-8 max-w-2xl text-lg text-parchment/70"
-          >
-            {s.hero_subheadline}
-          </motion.p>
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ delay: 0.9 }}
-            className="mt-10 flex flex-wrap gap-4"
+            transition={{ delay: 0.25 }}
+            className="mt-10 flex max-w-2xl flex-col gap-8 border-l border-[#b7a27d] pl-5 sm:flex-row sm:items-end sm:gap-14"
           >
+            <p className="max-w-md text-base leading-relaxed text-white/65">
+              A global group building the systems, enterprises and institutions that move the world
+              forward.
+            </p>
             <Link
               to="/portfolio"
-              className="inline-flex items-center gap-2 rounded-full bg-brass-gradient px-7 py-3.5 font-semibold text-timber-deep"
+              className="inline-flex shrink-0 items-center gap-2 text-sm uppercase tracking-[.2em] text-[#e2c99c]"
             >
-              Explore Divisions <ArrowRight className="h-4 w-4" />
-            </Link>
-            <Link
-              to="/careers"
-              className="rounded-full border border-parchment/30 px-7 py-3.5 font-semibold text-parchment backdrop-blur hover:border-brass"
-            >
-              Careers
+              Explore the group <ArrowRight className="h-4 w-4" />
             </Link>
           </motion.div>
-          <div className="mt-20 grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-parchment/10 bg-parchment/10 md:grid-cols-4">
-            {metricsOf(s.stats).map((m, i) => (
-              <motion.div
-                key={m.label}
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 1 + i * 0.1 }}
-                className="bg-timber-deep/80 p-6 backdrop-blur"
-              >
-                <p className="font-display text-3xl font-bold text-brass-gradient md:text-4xl">
-                  {m.value}
-                </p>
-                <p className="mt-1 text-xs uppercase tracking-wider text-parchment/60">{m.label}</p>
-              </motion.div>
-            ))}
+        </div>
+        <div className="absolute bottom-8 right-8 hidden items-center gap-3 text-[10px] uppercase tracking-[.25em] text-white/40 lg:flex">
+          <ArrowDownRight className="h-4 w-4 text-[#b7a27d]" /> Scroll to enter
+        </div>
+      </section>
+      <section className="mx-auto max-w-[1440px] border-b border-white/10 px-6 py-12 lg:px-12">
+        <div className="grid grid-cols-2 gap-y-8 sm:grid-cols-4">
+          {metrics.map(([value, label]) => (
+            <div key={label} className="border-l border-white/15 pl-5 first:border-0">
+              <p className="font-display text-3xl tracking-tight text-[#d8c6a0]">{value}</p>
+              <p className="mt-2 text-[10px] uppercase tracking-[.22em] text-white/40">{label}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+      <section className="mx-auto max-w-[1440px] px-6 py-28 lg:px-12 lg:py-40">
+        <div className="grid gap-16 lg:grid-cols-[.72fr_1.28fr]">
+          <div>
+            <p className="mb-5 text-[11px] uppercase tracking-[.3em] text-[#b7a27d]">
+              01 / The mandate
+            </p>
+            <h2 className="max-w-md font-display text-4xl leading-[1.02] tracking-[-.04em] sm:text-6xl">
+              The work is bigger than any one company.
+            </h2>
           </div>
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-7xl px-6 py-28">
-        <SectionHead
-          eyebrow="Global Industry Ecosystems"
-          title="Seven verticals. One integrated enterprise."
-          intro="Each division operates independently and compounds the strength of the whole — shared capital, shared intelligence, shared infrastructure."
-        />
-        <DivisionsGrid divisions={divisions} />
-      </section>
-
-      <section className="arch-grid bg-timber py-28">
-        <div className="mx-auto max-w-7xl px-6">
-          <SectionHead
-            light
-            eyebrow="Hi-Fi Ventures"
-            title="Flagship initiatives reshaping global markets."
-          />
-          <ProjectsShowcase projects={projects.filter((p) => p.featured)} />
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-7xl px-6 py-28">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <SectionHead eyebrow="Leadership & Board" title="Stewards of the enterprise." />
-          <Link
-            to="/leadership"
-            className="mb-12 inline-flex items-center gap-1 font-semibold hover:text-brass"
-          >
-            Full directory <ArrowRight className="h-4 w-4" />
-          </Link>
-        </div>
-        <LeaderGrid leaders={leaders} limit={3} />
-      </section>
-
-      <section className="border-t bg-secondary/50 py-28">
-        <div className="mx-auto max-w-7xl px-6">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <SectionHead eyebrow="Newsroom" title="Insights from across the Group." />
+          <div className="max-w-2xl lg:pt-16">
+            <p className="text-2xl font-light leading-relaxed text-white/78 sm:text-3xl">
+              We bring together specialist businesses, shared intelligence and patient capital to
+              build enduring value across borders.
+            </p>
+            <p className="mt-8 max-w-lg text-sm leading-relaxed text-white/45">
+              The Group is designed as an operating system for ambition: focused divisions with the
+              scale, standards and perspective to move from opportunity to institution.
+            </p>
             <Link
-              to="/articles"
-              className="mb-12 inline-flex items-center gap-1 font-semibold hover:text-brass"
+              to="/about"
+              className="mt-10 inline-flex items-center gap-3 border-b border-[#b7a27d] pb-3 text-sm uppercase tracking-[.2em] text-[#e2c99c]"
             >
-              All stories <ArrowRight className="h-4 w-4" />
+              Our point of view <MoveUpRight className="h-4 w-4" />
             </Link>
           </div>
-          <div className="grid gap-10 md:grid-cols-3">
-            {articles.slice(0, 3).map((a, i) => (
-              <Reveal key={a.id} delay={i * 0.08}>
-                <ArticleCard a={a} />
-              </Reveal>
+        </div>
+      </section>
+      <section className="border-y border-white/10 bg-[#111315] py-28 lg:py-36">
+        <div className="mx-auto max-w-[1440px] px-6 lg:px-12">
+          <div className="mb-16 flex flex-wrap items-end justify-between gap-8">
+            <div>
+              <p className="mb-5 text-[11px] uppercase tracking-[.3em] text-[#b7a27d]">
+                02 / The portfolio
+              </p>
+              <h2 className="font-display text-4xl tracking-[-.04em] sm:text-6xl">
+                One group.
+                <br />
+                <span className="text-white/40">Many points of leverage.</span>
+              </h2>
+            </div>
+            <p className="max-w-xs text-sm leading-relaxed text-white/45">
+              Five platforms. Dozens of capabilities. A single standard for how we build.
+            </p>
+          </div>
+          <div className="grid border-t border-white/10 md:grid-cols-5">
+            {divisions.map(([num, name, text]) => (
+              <Link
+                to="/portfolio"
+                key={num}
+                className="group border-b border-white/10 p-6 pl-0 transition hover:bg-white/[.03] md:border-b-0 md:border-r md:p-8 md:pl-6 first:md:pl-0"
+              >
+                <span className="text-[10px] tracking-[.25em] text-[#b7a27d]">{num}</span>
+                <h3 className="mt-16 font-display text-2xl tracking-tight">{name}</h3>
+                <p className="mt-4 text-sm leading-relaxed text-white/45">{text}</p>
+                <ArrowRight className="mt-12 h-4 w-4 text-[#b7a27d] transition group-hover:translate-x-2" />
+              </Link>
             ))}
           </div>
         </div>
       </section>
-
-      <ContactSection settings={s} />
-    </>
+      <section className="mx-auto max-w-[1440px] px-6 py-28 lg:px-12 lg:py-40">
+        <div className="grid items-center gap-10 lg:grid-cols-[1.25fr_.75fr]">
+          <div className="relative overflow-hidden">
+            <img
+              src="/ghost-boardroom.jpg"
+              alt="The Ghost Group main boardroom"
+              className="aspect-[16/10] w-full object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#0b0c0d]/80 via-transparent to-transparent" />
+            <div className="absolute bottom-6 left-6 flex items-center gap-3 text-[10px] uppercase tracking-[.25em] text-white/70">
+              <Building2 className="h-4 w-4 text-[#b7a27d]" /> The main boardroom · Level 04
+            </div>
+          </div>
+          <div className="lg:pl-10">
+            <p className="mb-5 text-[11px] uppercase tracking-[.3em] text-[#b7a27d]">
+              03 / The headquarters
+            </p>
+            <h2 className="font-display text-4xl leading-[1.02] tracking-[-.04em] sm:text-6xl">
+              Where the
+              <br />
+              <em className="font-serif font-light text-[#b7a27d]">important</em> happens.
+            </h2>
+            <p className="mt-8 text-base leading-relaxed text-white/55">
+              A physical expression of how we work: precise, open, calm under pressure and built
+              around the quality of the decision.
+            </p>
+            <Link
+              to="/facilities"
+              className="mt-10 inline-flex items-center gap-2 text-sm uppercase tracking-[.2em] text-[#e2c99c]"
+            >
+              Enter the headquarters <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+        </div>
+      </section>
+      <section className="border-y border-white/10 bg-[#e7e2d8] py-28 text-[#111315] lg:py-36">
+        <div className="mx-auto max-w-[1440px] px-6 lg:px-12">
+          <div className="grid gap-14 lg:grid-cols-[.8fr_1.2fr]">
+            <div>
+              <p className="mb-5 text-[11px] uppercase tracking-[.3em] text-[#8b6f3f]">
+                04 / The next chapter
+              </p>
+              <h2 className="font-display text-4xl leading-[1.02] tracking-[-.04em] sm:text-6xl">
+                Engineering intelligence.
+                <br />
+                <em className="font-serif font-light">Securing tomorrow.</em>
+              </h2>
+            </div>
+            <div className="grid gap-5 sm:grid-cols-2">
+              <Link
+                to="/facilities"
+                className="group border border-[#111315]/15 p-7 transition hover:bg-[#111315] hover:text-white"
+              >
+                <Sparkles className="h-5 w-5 text-[#8b6f3f]" />
+                <h3 className="mt-14 text-xl font-medium">Research & Innovation</h3>
+                <p className="mt-3 text-sm opacity-60">
+                  Labs, applied intelligence and the ideas behind the next platform.
+                </p>
+                <ArrowRight className="mt-10 h-4 w-4 transition group-hover:translate-x-2" />
+              </Link>
+              <Link
+                to="/leadership"
+                className="group border border-[#111315]/15 p-7 transition hover:bg-[#111315] hover:text-white"
+              >
+                <Globe2 className="h-5 w-5 text-[#8b6f3f]" />
+                <h3 className="mt-14 text-xl font-medium">People & leadership</h3>
+                <p className="mt-3 text-sm opacity-60">
+                  The people accountable for turning a long-term mandate into reality.
+                </p>
+                <ArrowRight className="mt-10 h-4 w-4 transition group-hover:translate-x-2" />
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section className="mx-auto max-w-[1440px] px-6 py-28 text-center lg:px-12 lg:py-40">
+        <LockKeyhole className="mx-auto h-6 w-6 text-[#b7a27d]" />
+        <p className="mt-6 text-[11px] uppercase tracking-[.3em] text-[#b7a27d]">
+          A different environment
+        </p>
+        <h2 className="mx-auto mt-5 max-w-3xl font-display text-4xl tracking-[-.04em] sm:text-6xl">
+          The public headquarters is only the beginning.
+        </h2>
+        <p className="mx-auto mt-7 max-w-lg text-sm leading-relaxed text-white/45">
+          Employee and executive spaces are architected separately, with access, systems and
+          information governed for the people who need them.
+        </p>
+        <div className="mt-10 flex flex-wrap justify-center gap-4">
+          <Link
+            to="/contact"
+            className="rounded-full bg-[#e9e7e2] px-6 py-3 text-sm font-medium text-[#111315]"
+          >
+            Start a conversation
+          </Link>
+          <Link
+            to="/careers"
+            className="rounded-full border border-white/20 px-6 py-3 text-sm font-medium"
+          >
+            Join the Group
+          </Link>
+        </div>
+      </section>
+    </div>
   );
 }

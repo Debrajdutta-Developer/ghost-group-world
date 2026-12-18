@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as CareersRouteImport } from './routes/careers'
 import { Route as ContactRouteImport } from './routes/contact'
+import { Route as FacilitiesRouteImport } from './routes/facilities'
 import { Route as LeadershipRouteImport } from './routes/leadership'
 import { Route as PortfolioRouteImport } from './routes/portfolio'
 import { Route as ArticlesIndexRouteImport } from './routes/articles/index'
@@ -36,6 +37,11 @@ const CareersRoute = CareersRouteImport.update({
 const ContactRoute = ContactRouteImport.update({
   id: '/contact',
   path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FacilitiesRoute = FacilitiesRouteImport.update({
+  id: '/facilities',
+  path: '/facilities',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LeadershipRoute = LeadershipRouteImport.update({
@@ -64,6 +70,7 @@ export interface FileRoutesByFullPath {
   '/about': typeof AboutRoute
   '/careers': typeof CareersRoute
   '/contact': typeof ContactRoute
+  '/facilities': typeof FacilitiesRoute
   '/leadership': typeof LeadershipRoute
   '/portfolio': typeof PortfolioRoute
   '/articles/$slug': typeof ArticlesSlugRoute
@@ -74,6 +81,7 @@ export interface FileRoutesByTo {
   '/about': typeof AboutRoute
   '/careers': typeof CareersRoute
   '/contact': typeof ContactRoute
+  '/facilities': typeof FacilitiesRoute
   '/leadership': typeof LeadershipRoute
   '/portfolio': typeof PortfolioRoute
   '/articles/$slug': typeof ArticlesSlugRoute
@@ -85,6 +93,7 @@ export interface FileRoutesById {
   '/about': typeof AboutRoute
   '/careers': typeof CareersRoute
   '/contact': typeof ContactRoute
+  '/facilities': typeof FacilitiesRoute
   '/leadership': typeof LeadershipRoute
   '/portfolio': typeof PortfolioRoute
   '/articles/$slug': typeof ArticlesSlugRoute
@@ -97,6 +106,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/careers'
     | '/contact'
+    | '/facilities'
     | '/leadership'
     | '/portfolio'
     | '/articles/$slug'
@@ -107,6 +117,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/careers'
     | '/contact'
+    | '/facilities'
     | '/leadership'
     | '/portfolio'
     | '/articles/$slug'
@@ -117,6 +128,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/careers'
     | '/contact'
+    | '/facilities'
     | '/leadership'
     | '/portfolio'
     | '/articles/$slug'
@@ -128,6 +140,7 @@ export interface RootRouteChildren {
   AboutRoute: typeof AboutRoute
   CareersRoute: typeof CareersRoute
   ContactRoute: typeof ContactRoute
+  FacilitiesRoute: typeof FacilitiesRoute
   LeadershipRoute: typeof LeadershipRoute
   PortfolioRoute: typeof PortfolioRoute
   ArticlesSlugRoute: typeof ArticlesSlugRoute
@@ -162,6 +175,13 @@ declare module '@tanstack/react-router' {
       path: '/contact'
       fullPath: '/contact'
       preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/facilities': {
+      id: '/facilities'
+      path: '/facilities'
+      fullPath: '/facilities'
+      preLoaderRoute: typeof FacilitiesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/leadership': {
@@ -200,6 +220,7 @@ const rootRouteChildren: RootRouteChildren = {
   AboutRoute: AboutRoute,
   CareersRoute: CareersRoute,
   ContactRoute: ContactRoute,
+  FacilitiesRoute: FacilitiesRoute,
   LeadershipRoute: LeadershipRoute,
   PortfolioRoute: PortfolioRoute,
   ArticlesSlugRoute: ArticlesSlugRoute,
