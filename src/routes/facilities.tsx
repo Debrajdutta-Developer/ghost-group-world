@@ -92,6 +92,15 @@ export const Route = createFileRoute("/facilities")({
 });
 
 function Facilities() {
+  const [spaceFilter, setSpaceFilter] = useState("All spaces");
+  const [selectedSpace, setSelectedSpace] = useState<(typeof spaces)[number] | null>(null);
+  const filters = ["All spaces", "Decision", "Intelligence", "Research", "Hospitality"];
+  const visibleSpaces = spaces.filter((space) => {
+    if (spaceFilter === "All spaces") return true;
+    const searchable = `${space.type} ${space.title}`.toLowerCase();
+    return searchable.includes(spaceFilter.toLowerCase());
+  });
+
   return (
     <div className="bg-[#0b0c0d] text-[#e9e7e2]">
       <header className="border-b border-white/10 px-6 pb-20 pt-40 lg:px-12">
@@ -112,8 +121,24 @@ function Facilities() {
         </div>
       </header>
       <section className="mx-auto max-w-[1440px] px-6 py-20 lg:px-12">
+        <div className="mb-12 flex flex-wrap items-center justify-between gap-5 border-b border-white/10 pb-6">
+          <p className="text-[10px] uppercase tracking-[.24em] text-white/40">
+            Explore by environment
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {filters.map((filter) => (
+              <button
+                key={filter}
+                onClick={() => setSpaceFilter(filter)}
+                className={`rounded-full border px-4 py-2 text-[10px] uppercase tracking-[.14em] transition ${spaceFilter === filter ? "border-[#b7a27d] bg-[#b7a27d]/10 text-[#e2c99c]" : "border-white/10 text-white/40 hover:border-white/30"}`}
+              >
+                {filter}
+              </button>
+            ))}
+          </div>
+        </div>
         <div className="grid gap-20">
-          {spaces.map((space, i) => (
+          {visibleSpaces.map((space, i) => (
             <article
               key={space.no}
               className="grid items-center gap-10 lg:grid-cols-[.75fr_1.25fr] lg:gap-20"
@@ -128,9 +153,12 @@ function Facilities() {
                 <p className="mt-7 max-w-md text-base leading-relaxed text-white/50">
                   {space.body}
                 </p>
-                <div className="mt-9 flex items-center gap-3 text-xs uppercase tracking-[.22em] text-[#e2c99c]">
-                  Explore the environment <ArrowRight className="h-4 w-4" />
-                </div>
+                <button
+                  onClick={() => setSelectedSpace(space)}
+                  className="mt-9 flex items-center gap-3 text-xs uppercase tracking-[.22em] text-[#e2c99c]"
+                >
+                  Open room brief <ArrowRight className="h-4 w-4" />
+                </button>
               </div>
               <div className={i % 2 ? "lg:order-1" : ""}>
                 <img
@@ -142,6 +170,42 @@ function Facilities() {
             </article>
           ))}
         </div>
+        {visibleSpaces.length === 0 && (
+          <p className="border border-dashed border-white/15 p-10 text-center text-sm text-white/45">
+            No room matches this filter.
+          </p>
+        )}
+        {selectedSpace && (
+          <div className="mt-14 grid gap-8 border border-[#b7a27d]/30 bg-[#b7a27d]/[.06] p-6 sm:p-8 lg:grid-cols-[.45fr_1fr] lg:items-center">
+            <img
+              src={selectedSpace.image}
+              alt={selectedSpace.title}
+              className="aspect-[16/9] w-full object-cover"
+            />
+            <div>
+              <div className="flex items-center justify-between gap-4">
+                <p className="text-[10px] uppercase tracking-[.25em] text-[#d6b477]">
+                  Selected room · {selectedSpace.no}
+                </p>
+                <button
+                  onClick={() => setSelectedSpace(null)}
+                  className="text-[10px] uppercase tracking-[.18em] text-white/40 hover:text-white"
+                >
+                  Close
+                </button>
+              </div>
+              <h3 className="mt-4 font-display text-3xl tracking-[-.03em]">
+                {selectedSpace.title}
+              </h3>
+              <p className="mt-4 max-w-xl text-sm leading-relaxed text-white/55">
+                {selectedSpace.body}
+              </p>
+              <div className="mt-6 flex items-center gap-2 text-[10px] uppercase tracking-[.2em] text-[#9dc9a5]">
+                <Wifi className="h-3.5 w-3.5" /> Access protocol · executive preview
+              </div>
+            </div>
+          </div>
+        )}
       </section>
       <ControlCentre />
       <section className="border-y border-white/10 bg-[#111315] py-24">
@@ -191,6 +255,7 @@ function Facilities() {
 function ControlCentre() {
   const [activeRegion, setActiveRegion] = useState("All regions");
   const [activeSignal, setActiveSignal] = useState<(typeof signals)[number] | null>(null);
+  const [acknowledgedSignal, setAcknowledgedSignal] = useState<string | null>(null);
   const [pulse, setPulse] = useState(99.94);
   const [lastUpdate, setLastUpdate] = useState(0);
 
@@ -345,13 +410,26 @@ function ControlCentre() {
               <p className="mt-2 max-w-2xl text-sm leading-relaxed text-white/50">
                 {activeSignal[4]}
               </p>
+              {acknowledgedSignal === activeSignal[1] && (
+                <p className="mt-4 text-[10px] uppercase tracking-[.18em] text-[#9dc9a5]">
+                  Signal acknowledged by Executive Desk
+                </p>
+              )}
             </div>
-            <button
-              onClick={() => setActiveSignal(null)}
-              className="text-[10px] uppercase tracking-[.18em] text-white/45 hover:text-white"
-            >
-              Dismiss
-            </button>
+            <div className="flex gap-4">
+              <button
+                onClick={() => setAcknowledgedSignal(activeSignal[1])}
+                className="text-[10px] uppercase tracking-[.18em] text-[#d6b477] hover:text-white"
+              >
+                Acknowledge
+              </button>
+              <button
+                onClick={() => setActiveSignal(null)}
+                className="text-[10px] uppercase tracking-[.18em] text-white/45 hover:text-white"
+              >
+                Dismiss
+              </button>
+            </div>
           </div>
         )}
       </div>
